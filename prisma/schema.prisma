@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  TENANT_ADMIN
+  APP_USER
+}
+
+model Tenant {
+  id     String @id @default(uuid())
+  name   String @unique
+  users  User[]
+  // For convenience, you can compute the tenant admin as the user with role TENANT_ADMIN & this tenantId.
+}
+
+model User {
+  id        String  @id @default(uuid())
+  email     String  @unique
+  password  String
+  role      Role
+  tenantId  String?
+  tenant    Tenant? @relation(fields: [tenantId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
